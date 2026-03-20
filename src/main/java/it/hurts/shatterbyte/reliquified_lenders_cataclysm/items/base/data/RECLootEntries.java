@@ -1,4 +1,4 @@
-package it.hurts.octostudios.reliquified_lenders_cataclysm.items.base.data;
+package it.hurts.shatterbyte.reliquified_lenders_cataclysm.items.base.data;
 
 import it.hurts.sskirillss.relics.items.relics.base.data.loot.LootEntry;
 
