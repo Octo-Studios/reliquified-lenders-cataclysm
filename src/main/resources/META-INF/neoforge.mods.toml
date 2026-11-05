@@ -41,6 +41,12 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "relics"
 type="required"
-versionRange = "[0.10.7.6,)"
+versionRange = "[0.12.11,)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "cataclysm"
+type="required"
+versionRange = "[3.33,)"
 ordering = "NONE"
 side = "BOTH"

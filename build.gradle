@@ -53,9 +53,6 @@ configurations {
 
 repositories {
     mavenLocal()
-    flatDir {
-        dirs 'libs'
-    }
     maven {
         name = "Blamejared maven"
         url = "https://maven.blamejared.com/"
@@ -65,8 +62,8 @@ repositories {
         url = "https://modmaven.k-4u.nl"
     }
     maven {
-        name = "OctoStudios"
-        url = uri("https://maven.octo-studios.com/releases")
+        name = "Shatterbyte"
+        url = uri("https://maven.shatterbyte.com/releases")
     }
     maven {
         name = "Illusive Soulworks maven"
@@ -95,25 +92,9 @@ dependencies {
 
     implementation "dev.architectury:architectury-neoforge:13.0.6"
 
-    if (file("libs").isDirectory()) {
-        file("libs").eachFile { file ->
-            def splitPos = file.name.lastIndexOf("-")
-
-            if (file.name != "desktop.ini") {
-                println file.name
-
-                def modartifact = file.name.substring(0, splitPos)
-                def modversion = file.name.substring(splitPos + 1, file.name.length() - 4)
-                def modreference = "lib:$modartifact:$modversion"
-
-                dependencies {
-                    implementation (project.dependencies.create(modreference) {
-                        transitive = false
-                    })
-                }
-            }
-        }
-    } else file("libs").mkdir()
+    implementation "curse.maven:relics-mod-445274:9339150"
+    implementation "curse.maven:lendercataclysm-551586:8931182"
+    implementation "curse.maven:lionfish-api-1001614:8345326"
 }
 
 tasks.withType(ProcessResources).configureEach {
