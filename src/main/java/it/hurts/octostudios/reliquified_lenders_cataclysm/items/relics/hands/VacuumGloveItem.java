@@ -35,6 +35,7 @@ import top.theillusivec4.curios.api.SlotContext;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -113,15 +114,20 @@ public class VacuumGloveItem extends RECItem {
 
         ArrayList<UUID> slowedEntities = getSlowedEntities(stack);
 
-        for (int i = 0; i < slowedEntities.size(); i++) {
-            if (!(((ServerLevel) level).getEntity(slowedEntities.get(i)) instanceof LivingEntity entitySlowed)) {
-                continue;
+        // an unloaded mob has already lost the slowdown, since it is a transient modifier
+        slowedEntities.removeIf(id -> {
+            if (!(((ServerLevel) level).getEntity(id) instanceof LivingEntity entitySlowed)) {
+                return true;
             }
 
             if (entity.distanceTo(entitySlowed) > getRadiusStat(entity, stack) || entitySlowed.isDeadOrDying()) {
-                removeSlowdown(slowedEntities, entitySlowed, stack);
+                RECEntityUtils.removeMovementAttribute(entitySlowed, stack);
+
+                return true;
             }
-        }
+
+            return false;
+        });
 
         // apply slowdown on mobs inside the area
         for (LivingEntity target : RECEntityUtils.getEntitiesInArea(entity, level, getRadiusStat(entity, stack))) {
@@ -148,7 +154,9 @@ public class VacuumGloveItem extends RECItem {
                 }
 
                 RECEntityUtils.resetMovementAttribute(target, stack, movementModifier);
-                slowedEntities.add(target.getUUID());
+                if (!slowedEntities.contains(id)) {
+                    slowedEntities.add(id);
+                }
 
                 // particles of circle segment
                 NetworkHandler.sendToClientsTrackingEntityAndSelf(
@@ -239,7 +247,8 @@ public class VacuumGloveItem extends RECItem {
     }
 
     public ArrayList<UUID> getSlowedEntities(ItemStack stack) {
-        return new ArrayList<>(stack.getOrDefault(RECDataComponents.SLOWED_ENTITIES, new ArrayList<>()));
+        // items saved by 0.1.1 and earlier can hold the same UUID thousands of times
+        return new ArrayList<>(new LinkedHashSet<>(stack.getOrDefault(RECDataComponents.SLOWED_ENTITIES, new ArrayList<>())));
     }
 
     public void setSlowedEntities(ItemStack stack, List<UUID> entities) {
